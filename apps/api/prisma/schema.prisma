@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  student
+  poster
+  admin
+}
+
+enum ListingStatus {
+  draft
+  open
+  closed
+  matched
+}
+
+enum ApplicationStatus {
+  submitted
+  shortlisted
+  accepted
+  rejected
+  withdrawn_disabled
+}
+
+enum VerificationStatus {
+  unverified
+  pending
+  verified
+  rejected
+}
+
+enum ListingLocationMode {
+  remote
+  on_site
+  hybrid
+}
+
+enum PosterType {
+  student
+  doctor
+  society
+}
+
+enum AdminReviewSubjectType {
+  user
+  listing
+}
+
+model User {
+  id                   String           @id @default(uuid())
+  email                String           @unique
+  passwordHash         String
+  firstName            String
+  lastName             String
+  role                 UserRole
+  emailVerified        Boolean          @default(false)
+  emailVerificationAt  DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  profile              Profile?
+  listings             Listing[]
+  applications         Application[]
+  notifications        Notification[]
+  adminReviewsAuthored AdminReview[]    @relation("ReviewAuthor")
+}
+
+model Profile {
+  id                 String             @id @default(uuid())
+  userId             String             @unique
+  headline           String             @default("")
+  bio                String             @default("")
+  university         String?
+  linkedInUrl        String?
+  specialties        String[]           @default([])
+  researchInterests  String[]           @default([])
+  verificationStatus VerificationStatus @default(unverified)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Listing {
+  id            String              @id @default(uuid())
+  posterId      String
+  title         String
+  summary       String
+  description   String
+  specialty     String
+  projectType   String
+  authorRole    String
+  locationMode  ListingLocationMode
+  posterType    PosterType
+  status        ListingStatus       @default(open)
+  closesAt      DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  poster        User                @relation(fields: [posterId], references: [id], onDelete: Cascade)
+  applications  Application[]
+
+  @@index([status, specialty, projectType, authorRole])
+  @@index([posterType, locationMode])
+}
+
+model Application {
+  id          String             @id @default(uuid())
+  listingId   String
+  applicantId String
+  statement   String
+  status      ApplicationStatus  @default(submitted)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  listing     Listing            @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  applicant   User               @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, applicantId])
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+model AdminReview {
+  id          String                 @id @default(uuid())
+  subjectType AdminReviewSubjectType
+  subjectId   String
+  reviewerId  String
+  notes       String
+  outcome     VerificationStatus
+  createdAt   DateTime               @default(now())
+  reviewer    User                   @relation("ReviewAuthor", fields: [reviewerId], references: [id], onDelete: Cascade)
+}

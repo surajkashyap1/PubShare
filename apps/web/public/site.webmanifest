@@ -1,0 +1,9 @@
+{
+  "name": "PubShare",
+  "short_name": "PubShare",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f1e8",
+  "theme_color": "#209977",
+  "description": "A research marketplace for UK medical students, supervisors, and collaborators."
+}

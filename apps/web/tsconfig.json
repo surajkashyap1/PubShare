@@ -1,0 +1,41 @@
+{
+  "extends": "../../packages/config/tsconfig/react-library.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@pubshare/contracts": [
+        "../../packages/contracts/src/index.ts"
+      ],
+      "@pubshare/contracts/*": [
+        "../../packages/contracts/src/*"
+      ],
+      "@pubshare/ui": [
+        "../../packages/ui/src/index.ts"
+      ],
+      "@pubshare/ui/*": [
+        "../../packages/ui/src/*"
+      ]
+    },
+    "allowJs": true,
+    "noEmit": true,
+    "incremental": true,
+    "jsx": "preserve"
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

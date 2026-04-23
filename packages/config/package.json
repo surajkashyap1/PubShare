@@ -1,0 +1,13 @@
+{
+  "name": "@pubshare/config",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "./tsconfig/base": "./tsconfig/base.json",
+    "./tsconfig/react-library": "./tsconfig/react-library.json",
+    "./eslint/base": "./eslint/base.cjs",
+    "./tailwind/preset": "./tailwind/preset.ts"
+  }
+}
+
